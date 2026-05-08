@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+@theme {
+  --color-dark-base: #08080f;
+  --color-dark-card: #111120;
+  --color-dark-border: #1e1e3a;
+  --color-dark-hover: #1a1a2e;
+  --color-blue: #00c8ff;
+  --color-blue-mid: #0080d0;
+  --color-fuschia: #ff1eb8;
+  --color-fuschia-mid: #cc0090;
+  --color-success: #00ff88;
+  --color-warning: #ffaa00;
+}
+
+body {
+  background-color: #08080f;
+  color: #ffffff;
+}
