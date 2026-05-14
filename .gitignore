@@ -12,5 +12,6 @@ yarn-error.log*
 .env*.local
 .env
 .vercel
+.claude
 *.tsbuildinfo
 next-env.d.ts

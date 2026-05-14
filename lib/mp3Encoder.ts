@@ -1,8 +1,3 @@
-// lamejs ships no ESM export — require() is the only import path.
-// This is a known limitation (package last published 2017, no @types).
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const lamejs = require('lamejs');
-
 function floatToInt16(float32: Float32Array): Int16Array {
   const int16 = new Int16Array(float32.length);
   for (let i = 0; i < float32.length; i++) {
@@ -19,13 +14,14 @@ export function buildFilename(originalName: string, tempoPercent: number): strin
   return `${base}_${label}.mp3`;
 }
 
-export function encodeAndDownload(
+export async function encodeAndDownload(
   left: Float32Array,
   right: Float32Array,
   sampleRate: number,
   filename: string
-): void {
-  const encoder = new lamejs.Mp3Encoder(2, sampleRate, 128);
+): Promise<void> {
+  const { Mp3Encoder } = await import('@breezystack/lamejs');
+  const encoder = new Mp3Encoder(2, sampleRate, 128);
   const chunks: Uint8Array[] = [];
   const blockSize = 1152;
 

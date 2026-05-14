@@ -1,55 +1,71 @@
-# [Project Name]
+# BeatRamp
 
-[One-sentence description: What does this project do?]
+Practice your music at any tempo — with pitch preserved.
 
-[Optional: 2-3 sentence expansion of what it is and why it exists]
+BeatRamp lets dancers, athletes, and musicians upload a song, dial in up to 3 practice speeds, preview each one, and download them as separate MP3 files. All audio processing runs in the browser — your music is never sent to a server.
 
 ---
 
-## Quick Start
+## What It Does
+
+1. **Upload** an MP3, WAV, FLAC, or M4A file
+2. **See your BPM** — auto-detected from the uploaded file
+3. **Set your tempo** — slider from 80% to 120% of original speed
+4. **Preview** — hear time-stretched audio in the browser before committing
+5. **Lock in 3 speeds** — save up to 3 speed selections per session
+6. **Download** — exports each selection as a named MP3 (`SongName_-6%.mp3`)
+
+---
+
+## Tech Stack
+
+- **Framework**: Next.js 15 (App Router) + React 19 + TypeScript
+- **Styling**: Tailwind CSS v4
+- **Time-stretching**: SoundTouchJS (pitch-preserved tempo change)
+- **MP3 encoding**: lamejs (client-side, no server)
+- **BPM detection**: music-tempo
+- **Payments**: Stripe
+
+---
+
+## Local Development
 
 ### Prerequisites
-- [Node.js v18+]
-- [npm or yarn]
-- [Any other required tools or accounts]
 
-### Installation
+- Node.js v20+
+- npm
+
+### Setup
 
 ```bash
-# 1. Clone the repository
-git clone [https://github.com/...repo-url.git]
-cd [project-name]
-
-# 2. Install dependencies
+# Install dependencies
 npm install
-# or: yarn install
 
-# 3. Set up environment variables
-cp .env.example .env.local
-# Open .env.local and fill in the required values
+# Copy environment variables template
+cp .env.local.example .env.local
+# Fill in your Stripe keys in .env.local
 
-# 4. Initialize the database (if applicable)
-npm run db:setup
-
-# 5. Start the development server
+# Start the dev server
 npm run dev
 ```
 
-**The project is now running!** Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open [http://localhost:3000](http://localhost:3000).
 
----
+### Environment Variables
 
-## Available Scripts
+| Variable | Description |
+|---|---|
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Stripe publishable key (starts with `pk_`) |
+| `STRIPE_SECRET_KEY` | Stripe secret key (starts with `sk_`) |
+
+### Scripts
 
 ```bash
-npm run dev           # Start development server
-npm run build         # Build for production
-npm run start         # Run production build
-npm run test          # Run tests
-npm run lint          # Check code style
-npm run type-check    # Run TypeScript type checking
-npm run db:migrate    # Run database migrations
-npm run db:setup      # Initialize database from scratch
+npm run dev        # Development server with hot reload
+npm run build      # Production build
+npm run start      # Run production build locally
+npm run lint       # ESLint
+npm test           # Vitest unit tests
 ```
 
 ---
@@ -57,118 +73,34 @@ npm run db:setup      # Initialize database from scratch
 ## Project Structure
 
 ```
-src/
-├── components/       # Reusable UI components
-├── pages/           # Page components (if Next.js) or routes
-├── lib/             # Utility functions and helpers
-├── __tests__/       # Test files
-└── types/           # TypeScript type definitions
+app/
+├── page.tsx              # Main app page
+├── layout.tsx            # Root layout
+└── api/
+    └── payment-intent/   # Stripe payment intent endpoint
 
-Configuration files:
-├── .env.example     # Environment variable template
-├── .env.local       # Your local env vars (add to .gitignore)
-├── package.json     # Dependencies and scripts
-└── tsconfig.json    # TypeScript configuration
+components/
+├── AudioUploader.tsx     # Drag-and-drop file upload
+├── TempoControls.tsx     # Slider + presets + numeric input
+├── SpeedSlots.tsx        # 3 speed selection slots
+├── DownloadPanel.tsx     # Download all button + progress
+└── PaymentModal.tsx      # Stripe checkout overlay
+
+lib/
+├── audioEngine.ts        # SoundTouchJS time-stretch + playback
+├── mp3Encoder.ts         # lamejs MP3 encoding + file naming
+├── bpmDetector.ts        # BPM detection
 ```
 
 ---
 
-## Environment Variables
+## Pricing
 
-Copy `.env.example` to `.env.local` and fill in your values. Never commit `.env.local` to git.
-
-**Required variables:**
-- `DATABASE_URL` — [Description]
-- `API_KEY` — [Description]
-- `[OTHER_VAR]` — [Description]
-
-**Optional variables:**
-- `DEBUG` — Set to `true` for verbose logging
+- **One session**: $1.99 — upload one song, download up to 3 speed variations
+- **Monthly**: $6.99/month — unlimited songs and sessions
 
 ---
 
-## Contributing
+## Privacy
 
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/your-feature-name`
-3. Make your changes
-4. Write tests for your changes
-5. Run `npm run lint` and `npm test` to verify
-6. Commit with a descriptive message: `git commit -m "Add feature X"`
-7. Push and open a pull request
-
-**Code Style**: [ESLint, Prettier, etc.] — runs automatically on commit
-
----
-
-## Testing
-
-```bash
-npm test              # Run all tests
-npm run test:watch   # Run tests in watch mode
-npm run test:coverage # Generate coverage report
-```
-
-All pull requests require passing tests before merge.
-
----
-
-## Deployment
-
-### Development (Preview)
-```bash
-# Preview deployments are automatic on pull requests
-# Access preview URL from the PR comment
-```
-
-### Production
-```bash
-# Deployments to production are manual from the main branch
-npm run build
-npm run deploy
-# Or use your deployment platform's dashboard
-```
-
----
-
-## Troubleshooting
-
-**"Command not found: [command]"**
-- Run `npm install` again to ensure all dependencies are installed
-- Check that you're in the project directory
-
-**"Cannot find module"**
-- Delete `node_modules/` and `package-lock.json`
-- Run `npm install` again
-
-**"Database connection failed"**
-- Check `.env.local` has correct `DATABASE_URL`
-- Verify the database server is running
-- Check your internet connection
-
-**"Port already in use"**
-- Change the port in `package.json` scripts or use `PORT=3001 npm run dev`
-
-For more help:
-- Check the [Troubleshooting Wiki](link-to-wiki)
-- Open an issue: [GitHub Issues](link)
-- Ask in Slack: [#channel-name]
-
----
-
-## License
-
-[MIT / Apache 2.0 / Your License]
-
----
-
-## Additional Resources
-
-- **Documentation**: [Link]
-- **Issue Tracker**: [Link]
-- **Design System**: [Link]
-- **API Reference**: [Link]
-
----
-
-**Questions?** Reach out to the team in [#slack-channel] or open an issue.
+All audio processing happens locally in your browser using the Web Audio API. Your music files are never uploaded to any server.

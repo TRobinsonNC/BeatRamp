@@ -54,10 +54,9 @@ export default function BpmIndicator({ originalBpm, tempoPercent }: Props) {
         </div>
       </div>
 
-      {/* Zone label */}
-      <div className={`flex items-center gap-2 text-sm font-semibold ${zone.colorClass}`}>
+      {/* Zone emoji */}
+      <div className={`flex items-center gap-2 text-sm ${zone.colorClass}`}>
         <span className="text-xl">{zone.emoji}</span>
-        <span>{zone.label}</span>
       </div>
 
       {/* BPM scale */}

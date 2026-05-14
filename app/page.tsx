@@ -1,11 +1,9 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState } from 'react';
 import dynamic from 'next/dynamic';
-
 import TabWarning from '@/components/TabWarning';
 import AudioUploader from '@/components/AudioUploader';
-import BpmIndicator from '@/components/BpmIndicator';
 import TempoControls from '@/components/TempoControls';
 import SpeedSlots, { Slot } from '@/components/SpeedSlots';
 import DownloadPanel from '@/components/DownloadPanel';
@@ -15,14 +13,11 @@ import { detectBpm } from '@/lib/bpmDetector';
 import { buildFilename, encodeAndDownload } from '@/lib/mp3Encoder';
 import { processOffline } from '@/lib/audioEngine';
 
-// WaveSurfer uses the DOM — load only in the browser
-const WaveformDisplay = dynamic(() => import('@/components/WaveformDisplay'), { ssr: false });
 const PaymentModal = dynamic(() => import('@/components/PaymentModal'), { ssr: false });
 
 const EMPTY_SLOTS: Slot[] = [{ tempo: null }, { tempo: null }, { tempo: null }];
 
 export default function Home() {
-  const [file, setFile] = useState<File | null>(null);
   const [audioBuffer, setAudioBuffer] = useState<AudioBuffer | null>(null);
   const [fileName, setFileName] = useState('');
   const [bpm, setBpm] = useState<number | null>(null);
@@ -46,14 +41,12 @@ export default function Home() {
     setIsLoading(true);
     setBpm(null);
     setAudioBuffer(null);
-    setFile(null);
-    setSlots(EMPTY_SLOTS);
+        setSlots(EMPTY_SLOTS);
     setIsPreviewingCurrent(false);
 
     try {
       const buffer = await decodeFile(f);
       setAudioBuffer(buffer);
-      setFile(f);
       setFileName(f.name);
       const detected = await detectBpm(buffer);
       setBpm(detected);
@@ -128,29 +121,31 @@ export default function Home() {
     setPlayingSlot(null);
     setIsEncoding(true);
 
-    for (let i = 0; i < filledSlots.length; i++) {
-      const slot = filledSlots[i];
-      const tempoVal = slot.tempo!;
-      setEncodingLabel(`Encoding speed ${i + 1} of ${filledSlots.length}…`);
+    try {
+      for (let i = 0; i < filledSlots.length; i++) {
+        const slot = filledSlots[i];
+        const tempoVal = slot.tempo!;
+        setEncodingLabel(`Encoding speed ${i + 1} of ${filledSlots.length}…`);
 
-      const { left, right, sampleRate } = await processOffline(
-        audioBuffer,
-        tempoVal,
-        p => setEncodingProgress((i + p) / filledSlots.length)
-      );
+        const { left, right, sampleRate } = await processOffline(
+          audioBuffer,
+          tempoVal,
+          p => setEncodingProgress((i + p) / filledSlots.length)
+        );
 
-      const name = buildFilename(fileName, tempoVal);
-      encodeAndDownload(left, right, sampleRate, name);
+        const name = buildFilename(fileName, tempoVal);
+        await encodeAndDownload(left, right, sampleRate, name);
 
-      setEncodingProgress((i + 1) / filledSlots.length);
+        setEncodingProgress((i + 1) / filledSlots.length);
+      }
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : 'Encoding failed. Please try again.');
+    } finally {
+      setIsEncoding(false);
+      setEncodingProgress(0);
+      setEncodingLabel('');
     }
-
-    setIsEncoding(false);
-    setEncodingProgress(0);
-    setEncodingLabel('');
   }
-
-  const onWaveformReady = useCallback(() => {}, []);
 
   const hasFile = !!audioBuffer;
   const showWarning = hasFile || isEncoding || showPayment;
@@ -166,7 +161,7 @@ export default function Home() {
           <h1 className="text-4xl font-black tracking-tight">
             <span className="text-blue">Beat</span><span className="text-fuschia">Ramp</span>
           </h1>
-          <p className="text-gray-400 mt-1 text-sm">Practice at your speed. Download at your tempo.</p>
+          <p className="text-gray-400 mt-1 text-sm">Dance/Run/Practice at your speed. Download at your tempo.</p>
         </div>
 
         {/* Upload */}
@@ -183,16 +178,9 @@ export default function Home() {
           )}
         </section>
 
-        {/* Waveform */}
-        {file && (
-          <WaveformDisplay file={file} onReady={onWaveformReady} />
-        )}
-
         {/* BPM + Tempo controls — only show once audio is loaded */}
         {hasFile && bpm && (
           <>
-            <BpmIndicator originalBpm={bpm} tempoPercent={tempo} />
-
             <section className="bg-dark-card rounded-xl border border-dark-border p-5 flex flex-col gap-5">
               <h2 className="text-blue font-bold text-lg">Set Your Practice Tempo</h2>
               <TempoControls tempo={tempo} onChange={handleTempoChange} />
@@ -221,7 +209,7 @@ export default function Home() {
             <DownloadPanel
               slots={slots}
               hasFile={hasFile}
-              onDownloadAll={() => setShowPayment(true)}
+              onDownloadAll={runDownloads}
               isEncoding={isEncoding}
               encodingProgress={encodingProgress}
               encodingLabel={encodingLabel}

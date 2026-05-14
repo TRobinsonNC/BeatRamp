@@ -164,30 +164,40 @@ export async function processOffline(
 
   const batchSize = 8192;
   const estimatedFrames = Math.ceil((buffer.length / tempoPercent) * 100 * 1.05);
-  const leftOut: number[] = [];
-  const rightOut: number[] = [];
   const samples = new Float32Array(batchSize * 2);
+  let left = new Float32Array(estimatedFrames);
+  let right = new Float32Array(estimatedFrames);
   let totalExtracted = 0;
 
   let extracted: number;
   do {
     extracted = filter.extract(samples, batchSize);
+
+    // Grow buffers if the estimate was too small
+    if (totalExtracted + extracted > left.length) {
+      const newLeft = new Float32Array(left.length * 2);
+      newLeft.set(left);
+      left = newLeft;
+      const newRight = new Float32Array(right.length * 2);
+      newRight.set(right);
+      right = newRight;
+    }
+
     for (let i = 0; i < extracted; i++) {
-      leftOut.push(samples[i * 2]);
-      rightOut.push(samples[i * 2 + 1]);
+      left[totalExtracted + i] = samples[i * 2];
+      right[totalExtracted + i] = samples[i * 2 + 1];
     }
     totalExtracted += extracted;
     onProgress(Math.min(totalExtracted / estimatedFrames, 0.95));
 
-    // Yield to browser between batches so the UI doesn't freeze
     await new Promise(resolve => setTimeout(resolve, 0));
   } while (extracted > 0);
 
   onProgress(1);
 
   return {
-    left: Float32Array.from(leftOut),
-    right: Float32Array.from(rightOut),
+    left: left.slice(0, totalExtracted),
+    right: right.slice(0, totalExtracted),
     sampleRate: buffer.sampleRate,
   };
 }

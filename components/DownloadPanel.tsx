@@ -54,7 +54,7 @@ export default function DownloadPanel({
             ? 'Upload a song first'
             : filledCount === 0
             ? 'Save at least 1 speed slot'
-            : `Download ${filledCount} Practice Speed${filledCount > 1 ? 's' : ''} — $1.99`}
+            : `Download ${filledCount} Practice Speed${filledCount > 1 ? 's' : ''}`}
         </button>
       )}
     </div>

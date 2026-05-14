@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@breezystack/lamejs": "^1.2.7",
     "@stripe/react-stripe-js": "^3.6.0",
     "@stripe/stripe-js": "^7.3.0",
     "lamejs": "^1.2.1",

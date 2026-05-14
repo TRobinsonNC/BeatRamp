@@ -1,6 +1,6 @@
 'use client';
 
-import { effectiveBpm, getZone } from '@/lib/tempoZones';
+import { effectiveBpm } from '@/lib/tempoZones';
 
 export interface Slot {
   tempo: number | null;
@@ -28,7 +28,7 @@ export default function SpeedSlots({
   return (
     <div className="flex flex-col gap-3">
       <h2 className="text-fuschia font-bold text-lg tracking-wide">Your 3 Practice Speeds</h2>
-      <p className="text-gray-500 text-xs">
+      <p className="text-white text-xs">
         Dial in a tempo above, then save it to a slot. Fill all 3 to unlock the download.
       </p>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -45,8 +45,7 @@ export default function SpeedSlots({
               ? `+${offset}%`
               : `${offset}%`;
           const ebpm = filled && originalBpm ? effectiveBpm(originalBpm, slot.tempo!) : null;
-          const zone = ebpm ? getZone(ebpm) : null;
-          const isPlaying = playingSlot === i;
+const isPlaying = playingSlot === i;
 
           return (
             <div
@@ -71,9 +70,9 @@ export default function SpeedSlots({
                 <>
                   <div className="text-center">
                     <p className="text-blue font-bold text-3xl">{displayLabel}</p>
-                    {ebpm && zone && (
-                      <p className={`text-xs mt-1 ${zone.colorClass}`}>
-                        {zone.emoji} {ebpm} BPM · {zone.label}
+                    {ebpm && (
+                      <p className="text-xs mt-1 text-fuschia">
+                        ♪ {ebpm} BPM
                       </p>
                     )}
                   </div>
